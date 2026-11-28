@@ -45,6 +45,7 @@ from berlin_flat_hunter.crawlers.common import (
     SESSION,
     absolute_url,
     format_amount,
+    format_euro,
     get_with_retry,
     listing_id,
 )
@@ -245,7 +246,7 @@ class Degewo(Crawler):
         img = card.select_one("img.c-img[src], img[src]")
         image = absolute_url(BASE_URL, img["src"]) if img and img.get("src") else ""
 
-        price = format_amount(price_val, "€")
+        price = format_euro(price_val)
         return {
             "id": listing_id(url),
             "url": url,

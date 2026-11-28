@@ -10,6 +10,7 @@ from flathunter.logging import logger
 from berlin_flat_hunter.crawlers.common import (
     absolute_url,
     format_amount,
+    format_euro,
     listing_id,
     post_with_retry,
 )
@@ -103,7 +104,7 @@ class Howoge(Crawler):
         title = notice or self._synthesize_title(item, district)
 
         # The JSON ``rent`` is the Warmmiete (the detail page's "Warmmiete").
-        price = format_amount(item.get("rent"), "€")
+        price = format_euro(item.get("rent"))
         return {
             "id": listing_id(url),
             "url": url,

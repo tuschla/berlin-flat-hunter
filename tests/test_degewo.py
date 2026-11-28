@@ -5,6 +5,8 @@ import unittest
 import requests_mock as req_mock
 from bs4 import BeautifulSoup
 
+from flathunter.filter import ExposeHelper, MaxPriceFilter
+
 from berlin_flat_hunter.crawlers.common import SESSION, listing_id
 from berlin_flat_hunter.crawlers.degewo import LIVING_AREA_SORT, WARM_RENT_SORT, Degewo
 
@@ -151,7 +153,14 @@ class TestDegewoCrawler(unittest.TestCase):
         entries = self._get(FIXTURE)
         second = _by_url(entries, URL_ZWEI)
         self.assertEqual(second["size"], "55 m²")
-        self.assertEqual(second["price"], "645.30 €")
+        self.assertEqual(second["price"], "645,30 €")
+
+    def test_cent_rent_reads_back_through_flathunter_price_filter(self):
+        # Regression: "645.30 €" read as 64530 in flathunter's get_price.
+        second = _by_url(self._get(FIXTURE), URL_ZWEI)
+        self.assertEqual(ExposeHelper.get_price(second), 645.30)
+        self.assertTrue(MaxPriceFilter(700).is_interesting(second))
+        self.assertFalse(MaxPriceFilter(645).is_interesting(second))
 
     def test_empty_container_returns_empty(self):
         self.assertEqual(self._get(EMPTY_FIXTURE), [])
@@ -209,7 +218,7 @@ class TestDegewoLiveMarkup(unittest.TestCase):
     def test_price_is_warm_rent(self):
         entries, _ = self._crawl(max_pages=1)
         first = entries[0]
-        self.assertEqual(first["price"], "360.91 €")
+        self.assertEqual(first["price"], "360,91 €")
         self.assertEqual(first["price_warm"], first["price"])
         self.assertEqual(first["price_cold"], "")
 

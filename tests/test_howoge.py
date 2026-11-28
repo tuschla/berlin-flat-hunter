@@ -8,6 +8,8 @@ import requests
 import requests_mock as req_mock
 from bs4 import BeautifulSoup
 
+from flathunter.filter import ExposeHelper, MaxPriceFilter, MinPriceFilter
+
 from berlin_flat_hunter.crawlers import howoge
 from berlin_flat_hunter.crawlers.common import listing_id
 from berlin_flat_hunter.crawlers.howoge import Howoge, JSON_ENDPOINT
@@ -145,6 +147,20 @@ class TestHowogeCrawler(unittest.TestCase):
         # The JSON rent is the Warmmiete.
         self.assertEqual(results[0]["price_warm"], results[0]["price"])
         self.assertEqual(results[0]["price_cold"], "")
+
+    def test_cent_rent_reads_back_through_flathunter_price_filters(self):
+        # Regression: "1145.45 €" read as 114545 in flathunter's get_price,
+        # so any MaxPrice/MinPrice filter misjudged rents with cents.
+        payload = _payload()
+        payload["immoobjects"][0]["rent"] = 1145.45
+        with req_mock.Mocker() as m:
+            _register(m, payload)
+            expose = self.crawler.get_results(SEARCH_URL)[0]
+        self.assertEqual(expose["price"], "1145,45 €")
+        self.assertEqual(ExposeHelper.get_price(expose), 1145.45)
+        self.assertTrue(MaxPriceFilter(1200).is_interesting(expose))
+        self.assertFalse(MaxPriceFilter(1145).is_interesting(expose))
+        self.assertFalse(MinPriceFilter(1146).is_interesting(expose))
 
     def test_rooms_formatted(self):
         with req_mock.Mocker() as m:
