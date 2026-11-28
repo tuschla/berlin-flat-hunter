@@ -6,13 +6,14 @@ import requests_mock as req_mock
 from bs4 import BeautifulSoup
 
 from berlin_flat_hunter.crawlers.common import SESSION, listing_id
-from berlin_flat_hunter.crawlers.degewo import Degewo
+from berlin_flat_hunter.crawlers.degewo import LIVING_AREA_SORT, WARM_RENT_SORT, Degewo
 
 SEARCH_URL = "https://www.degewo.de/immosuche/"
 
 _FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 # Captured 2026-10-18 from https://www.degewo.de/immosuche/ (default sort, page 1),
-# its "Warmmiete" sort href (page 1) and that sort's page-2 href.
+# its "Warmmiete" sort href (page 1) and that sort's page-2 href. Page 1 also
+# offers the "Wohnfläche" sort href (AREA_SORT_URL).
 SEARCH_P1 = os.path.join(_FIXTURES, "degewo_search_p1.html")
 WARM_P1 = os.path.join(_FIXTURES, "degewo_warmmiete_p1.html")
 WARM_P2 = os.path.join(_FIXTURES, "degewo_warmmiete_p2.html")
@@ -28,6 +29,9 @@ WARM_PAGE3_URL = ("https://www.degewo.de/immosuche?tx_openimmo_immobilie%5Bpage%
                   "&tx_openimmo_immobilie%5Bsearch%5D=paginate"
                   "&tx_openimmo_immobilie%5BsortBy%5D=immobilie_preise_warmmiete"
                   "&cHash=d9c08e9b884280728065e24266ce5490")
+AREA_SORT_URL = ("https://www.degewo.de/immosuche?tx_openimmo_immobilie%5Bsearch%5D=restore"
+                 "&tx_openimmo_immobilie%5BsortBy%5D=immobilie_flaechen_wohnflaeche"
+                 "&cHash=53c53a920f9a8a664c05e2c8cbc32da9")
 
 
 def _read(path):
@@ -176,6 +180,8 @@ class TestDegewoLiveMarkup(unittest.TestCase):
             m.get(WARM_PAGE2_URL, text=_read(WARM_P2), complete_qs=True)
             # Page 3 replays page 2: nothing new, so the crawl stops there.
             m.get(WARM_PAGE3_URL, text=_read(WARM_P2), complete_qs=True)
+            # The Wohnfläche pass replays Warmmiete page 1: nothing new either.
+            m.get(AREA_SORT_URL, text=_read(WARM_P1), complete_qs=True)
             entries = self.crawler.get_results(SEARCH_URL, max_pages=max_pages)
             return entries, m.request_history
 
@@ -183,9 +189,10 @@ class TestDegewoLiveMarkup(unittest.TestCase):
         soup = BeautifulSoup(_read(SEARCH_P1), "lxml")
         self.assertEqual(self.crawler._result_count(soup), 93)
 
-    def test_warm_rent_sort_href_read_from_page(self):
+    def test_sort_hrefs_read_from_page(self):
         soup = BeautifulSoup(_read(SEARCH_P1), "lxml")
-        self.assertEqual(self.crawler._warm_rent_sort_url(soup), WARM_SORT_URL)
+        self.assertEqual(self.crawler._sort_url(soup, WARM_RENT_SORT), WARM_SORT_URL)
+        self.assertEqual(self.crawler._sort_url(soup, LIVING_AREA_SORT), AREA_SORT_URL)
 
     def test_starts_from_sort_href_and_follows_pagination(self):
         entries, history = self._crawl(max_pages=2)
@@ -209,7 +216,11 @@ class TestDegewoLiveMarkup(unittest.TestCase):
     def test_warns_when_unique_below_result_count(self):
         with self.assertLogs("flathunt", level="WARNING") as cm:
             entries, history = self._crawl()
-        self.assertEqual(history[-1].url, WARM_PAGE3_URL)  # stopped: nothing new
+        # Warmmiete pass stops at page 3 (nothing new), then the Wohnfläche pass
+        # crawls its own pages; the mock serves it the Warmmiete pages again.
+        self.assertEqual([r.url for r in history],
+                         [SEARCH_URL, WARM_SORT_URL, WARM_PAGE2_URL, WARM_PAGE3_URL,
+                          SEARCH_URL, AREA_SORT_URL, WARM_PAGE2_URL, WARM_PAGE3_URL])
         self.assertEqual(len(entries), 20)
         self.assertTrue(any("collected 20 unique listings" in line and "93 Ergebnisse" in line
                             for line in cm.output))
@@ -225,6 +236,72 @@ class TestDegewoLiveMarkup(unittest.TestCase):
         _, history = self._crawl(max_pages=1)
         self.assertEqual([r.url for r in history], [SEARCH_URL, WARM_SORT_URL])
         self.assertNotIn("Cookie", history[0].headers)
+
+
+# Signed sort hrefs of the synthetic pages below.
+SYN_WARM_URL = ("https://www.degewo.de/immosuche"
+                "?tx_openimmo_immobilie%5BsortBy%5D=immobilie_preise_warmmiete&cHash=aaa")
+SYN_AREA_URL = ("https://www.degewo.de/immosuche"
+                "?tx_openimmo_immobilie%5BsortBy%5D=immobilie_flaechen_wohnflaeche&cHash=bbb")
+
+
+def _results_page(count, *slugs):
+    """One-page result list with the sort <select> and a card per slug."""
+    cards = "".join(
+        _card(slug, f"/immosuche/details/{slug}/", f"Wohnung {slug}", "700,00 &euro;",
+              "2", "50", "Teststraße 1, 10115 Berlin", f"/fileadmin/img/{slug}.jpg")
+        for slug in slugs
+    )
+    return f"""
+    <html><body>
+    <p class="c-text results-count">{count} Ergebnisse</p>
+    <select name="sort-order">
+      <option value="{SYN_WARM_URL.replace('&', '&amp;')}">Warmmiete</option>
+      <option value="{SYN_AREA_URL.replace('&', '&amp;')}">Wohnfläche</option>
+    </select>
+    <div class="article-list">{cards}</div>
+    </body></html>
+    """
+
+
+class TestDegewoSecondPass(unittest.TestCase):
+    """Rent ties can drop a listing between Warmmiete pages; a short first pass
+    is topped up from the Wohnfläche sort."""
+
+    def setUp(self):
+        self.crawler = Degewo(FakeConfig())
+
+    def _crawl(self, expected, warm, area):
+        with req_mock.Mocker() as m:
+            m.get(SEARCH_URL, text=_results_page(expected), complete_qs=True)
+            m.get(SYN_WARM_URL, text=_results_page(expected, *warm), complete_qs=True)
+            m.get(SYN_AREA_URL, text=_results_page(expected, *area), complete_qs=True)
+            entries = self.crawler.get_results(SEARCH_URL)
+            return entries, [r.url for r in m.request_history]
+
+    @staticmethod
+    def _slugs(entries):
+        return sorted(e["url"].rstrip("/").rsplit("/", 1)[-1] for e in entries)
+
+    def test_second_pass_fills_shortfall(self):
+        with self.assertNoLogs("flathunt", level="WARNING"):
+            entries, history = self._crawl(3, warm=["a", "b"], area=["b", "c"])
+        self.assertEqual(history, [SEARCH_URL, SYN_WARM_URL, SEARCH_URL, SYN_AREA_URL])
+        self.assertEqual(self._slugs(entries), ["a", "b", "c"])
+
+    def test_no_second_pass_when_complete(self):
+        with self.assertNoLogs("flathunt", level="WARNING"):
+            entries, history = self._crawl(2, warm=["a", "b"], area=["c"])
+        self.assertEqual(history, [SEARCH_URL, SYN_WARM_URL])
+        self.assertEqual(self._slugs(entries), ["a", "b"])
+
+    def test_warns_when_still_short_after_both_passes(self):
+        with self.assertLogs("flathunt", level="WARNING") as cm:
+            entries, history = self._crawl(3, warm=["a", "b"], area=["a", "b"])
+        self.assertEqual(history, [SEARCH_URL, SYN_WARM_URL, SEARCH_URL, SYN_AREA_URL])
+        self.assertEqual(self._slugs(entries), ["a", "b"])
+        self.assertTrue(any("collected 2 unique listings" in line and "3 Ergebnisse" in line
+                            for line in cm.output))
 
 
 if __name__ == "__main__":

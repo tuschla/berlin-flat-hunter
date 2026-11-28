@@ -8,14 +8,22 @@ widget, so we scrape the HTML. The listing id is derived from the detail URL
 (``listing_id``); the bookmark uid is not stable.
 
 The site's default sort ("Anzahl Zimmer") ties listings, so its pages overlap
-and a crawl of all of them sees only ~2/3 of the stock. Page 1 offers its own
-signed "Warmmiete" sort href (``…sortBy%5D=immobilie_preise_warmmiete&cHash=…``);
-we read it from the page and restart the crawl from it, which yields a stable
+and a crawl of all of them sees only ~2/3 of the stock. Page 1's sort
+``<select>`` offers signed hrefs per sort key
+(``…sortBy%5D=immobilie_preise_warmmiete&cHash=…``); we read the Warmmiete one
+from the page and restart the crawl from it, which yields a mostly stable
 order. Pagination links carry a server-signed ``cHash`` token too, so we follow
 the real "next" hrefs found in the page rather than constructing them. The loop
 stops once a page yields no new cards or there's no "next" href; MAX_PAGES is
-only a safety bound. Page 1's "N Ergebnisse" count is compared with the unique
-listings collected, and a shortfall is logged as a warning.
+only a safety bound.
+
+Flats with the same rent still tie in the Warmmiete sort, and the server's page
+boundaries between them shift from request to request, so a listing can fall
+between two pages. Page 1's "N Ergebnisse" count is compared with the unique
+listings collected; when short (and not cut by ``max_pages``), the crawl drops
+the cookies, refetches page 1, crawls its signed Wohnfläche sort the same way
+and adds the listings not seen yet. A shortfall left after both passes is
+logged as a warning.
 
 degewo keeps the last search (sort + page) in a year-long ``tx_openimmo_session``
 cookie and restores it on every ``/immosuche`` GET — even the bare search URL —
@@ -43,15 +51,17 @@ from berlin_flat_hunter.crawlers.common import (
 
 BASE_URL = "https://www.degewo.de"
 
-# degewo paginates 10 listings/page and currently lists ~93. The loop stops
-# once a page yields no new cards or there's no "next" href, so this is just a
-# safe upper bound (200 listings) on the follow-the-href loop.
+# degewo paginates 10 listings/page and currently lists around 100. The loop
+# stops once a page yields no new cards or there's no "next" href, so this is
+# just a safe upper bound (200 listings) on the follow-the-href loop.
 MAX_PAGES = 20
 
 _PRICE_RE = re.compile(r"(\d{1,3}(?:[.\s]\d{3})*(?:,\d+)?|\d+(?:,\d+)?)")
 _NUM_RE = re.compile(r"(\d+(?:[.,]\d+)?)")
 _RESULT_COUNT_RE = re.compile(r"(\d[\d.]*)\s*Ergebnis")
-_WARM_SORT_RE = re.compile(r"sortBy(?:%5D|\])=immobilie_preise_warmmiete")
+# Sort keys of the sort <select> on page 1; each option's href is server-signed.
+WARM_RENT_SORT = "immobilie_preise_warmmiete"
+LIVING_AREA_SORT = "immobilie_flaechen_wohnflaeche"
 
 
 def _parse_amount(text: Optional[str]) -> Optional[float]:
@@ -73,23 +83,49 @@ class Degewo(Crawler):
     URL_PATTERN = re.compile(r"https://www\.degewo\.de")
 
     def get_results(self, search_url: str, max_pages: Optional[int] = None) -> list:
+        search_url = search_url or f"{BASE_URL}/immosuche/"
         self._forget_search_state()
-        bound = MAX_PAGES if max_pages is None else min(max_pages, MAX_PAGES)
-
-        soup = self._fetch_page(search_url or f"{BASE_URL}/immosuche/")
+        soup = self._fetch_page(search_url)
         if soup is None:
             return []
         expected = self._result_count(soup)
-        sorted_url = self._warm_rent_sort_url(soup)
+        sorted_url = self._sort_url(soup, WARM_RENT_SORT)
         if sorted_url:
             soup = self._fetch_page(sorted_url)
         else:
             logger.warning("Degewo: no Warmmiete sort option on page 1 — crawling the "
                            "default sort, whose pages overlap")
+        entries, cut_by_max_pages = self._crawl_pages(soup, max_pages)
+        if expected is None or len(entries) >= expected or cut_by_max_pages:
+            return entries
 
+        # Rent ties let a listing fall between pages; a pass in another order
+        # finds it. The cookie holds the last sort and page, so drop it again.
+        self._forget_search_state()
+        soup = self._fetch_page(search_url)
+        area_url = self._sort_url(soup, LIVING_AREA_SORT) if soup is not None else None
+        if area_url:
+            more, cut_by_max_pages = self._crawl_pages(self._fetch_page(area_url), max_pages)
+            seen = {e["id"] for e in entries}
+            added = [e for e in more if e["id"] not in seen]
+            logger.info("Degewo: Warmmiete pass found %d of %d Ergebnisse, Wohnfläche "
+                        "pass added %d", len(entries), expected, len(added))
+            entries.extend(added)
+        elif soup is not None:
+            logger.warning("Degewo: no Wohnfläche sort option on page 1")
+
+        if len(entries) < expected and not cut_by_max_pages:
+            logger.warning("Degewo: collected %d unique listings but the site reports "
+                           "%d Ergebnisse", len(entries), expected)
+        return entries
+
+    def _crawl_pages(self, soup: Optional[BeautifulSoup],
+                     max_pages: Optional[int]) -> tuple[list, bool]:
+        """Unique listings from ``soup`` and the pages its "next" hrefs lead to,
+        and whether ``max_pages`` stopped the crawl with a next page linked."""
+        bound = MAX_PAGES if max_pages is None else min(max_pages, MAX_PAGES)
         entries: list = []
         seen: set = set()
-        cut_by_max_pages = False
         page = 1
         while soup is not None:
             cards = soup.select(
@@ -120,18 +156,13 @@ class Degewo(Crawler):
                 break
             if page >= bound:
                 if max_pages is not None and page >= max_pages:
-                    cut_by_max_pages = True
-                else:
-                    logger.warning("Degewo: stopped at the %d-page cap with a next page "
-                                   "still linked", MAX_PAGES)
+                    return entries, True
+                logger.warning("Degewo: stopped at the %d-page cap with a next page "
+                               "still linked", MAX_PAGES)
                 break
             page += 1
             soup = self._fetch_page(next_url)
-
-        if expected is not None and len(entries) < expected and not cut_by_max_pages:
-            logger.warning("Degewo: collected %d unique listings but the site reports "
-                           "%d Ergebnisse", len(entries), expected)
-        return entries
+        return entries, False
 
     @staticmethod
     def _forget_search_state() -> None:
@@ -163,12 +194,13 @@ class Degewo(Crawler):
         return int(m.group(1).replace(".", "")) if m else None
 
     @staticmethod
-    def _warm_rent_sort_url(soup: BeautifulSoup) -> Optional[str]:
-        """The page's own signed "sort by Warmmiete" href (a ``<select>``
+    def _sort_url(soup: BeautifulSoup, sort_key: str) -> Optional[str]:
+        """The page's own signed href sorting by ``sort_key`` (a ``<select>``
         option value), or None when the page doesn't offer it."""
+        pattern = re.compile(rf"sortBy(?:%5D|\])={re.escape(sort_key)}(?!\w)")
         for el in soup.select("option[value], a[href]"):
             href = el.get("value") if el.name == "option" else el.get("href")
-            if isinstance(href, str) and _WARM_SORT_RE.search(href):
+            if isinstance(href, str) and pattern.search(href):
                 return absolute_url(BASE_URL, href.split("#")[0])
         return None
 
