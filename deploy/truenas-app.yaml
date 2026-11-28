@@ -2,7 +2,7 @@
 # (Apps > Discover > Custom App > Install via YAML; app name: flathunter).
 #
 # Two services from one image (ghcr.io/tuschla/berlin-flat-hunter, built by
-# GitHub Actions on every push to main):
+# GitHub Actions on every push to main and refreshed every Monday):
 #   hunter    long-running shared-scrape loop: python main.py --hunter /app/hunter.yaml
 #   watchdog  supercronic running deploy/crontab: crawler watchdog every 15 min
 #             (stalled hunter → Telegram + ntfy, crawler down → ntfy),
@@ -19,7 +19,9 @@
 #   Every database_location in these YAMLs must point at /app/data/...
 #
 # Update: Apps > flathunter > Update (or Redeploy); pull_policy: always pulls
-# the newest :latest image. After editing config files: Apps > flathunter >
+# the newest :latest image. Every Monday the image workflow rebuilds with fresh
+# dependencies and base image and pushes only when something changed; TrueNAS
+# then offers the update. After editing config files: Apps > flathunter >
 # Restart. Logs and shell: Apps > flathunter > Logs / Shell.
 
 x-common: &common

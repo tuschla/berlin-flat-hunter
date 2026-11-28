@@ -11,9 +11,14 @@ on:
       - 'docs/**'
       - 'deploy/truenas-app.yaml'
   workflow_dispatch:
+  # Weekly refresh: upgrade uv.lock, rebuild on a fresh base image and push only
+  # when the image content changed.
+  schedule:
+    - cron: "17 5 * * 1"
 
 permissions:
-  contents: read
+  # write: the weekly run commits the refreshed uv.lock to main.
+  contents: write
   packages: write
 
 jobs:
@@ -21,12 +26,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Only the weekly run pushes a commit.
+          persist-credentials: ${{ github.event_name == 'schedule' }}
 
       # Same uv and Python as the Dockerfile; the tests need no secrets.
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
         with:
           version: "0.13.1"
           python-version: "3.13"
+
+      - name: Upgrade dependencies
+        if: github.event_name == 'schedule'
+        run: uv lock --upgrade
 
       - name: Tests
         run: uv run --frozen pytest -q
@@ -39,21 +51,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: ghcr.io/tuschla/berlin-flat-hunter
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=sha,format=long,prefix=
-
       # Build into the local daemon first and smoke-test before anything is pushed.
+      # The weekly run skips the cache import so the apt layer is rebuilt with
+      # current Debian packages; the push build below then reuses this build's
+      # layers from the builder.
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           load: true
           tags: smoke
-          cache-from: type=gha
+          cache-from: ${{ github.event_name != 'schedule' && 'type=gha' || '' }}
 
       - name: Smoke test
         run: |
@@ -68,11 +75,79 @@ jobs:
             chromium --version
           '
 
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      # Hash of what the image ships: the Python version (not a Debian package
+      # in python:slim), installed distributions (with the commit for git
+      # installs such as flathunter, whose version never changes) and Debian
+      # packages. Stored as an image label for the weekly comparison.
+      - id: fingerprint
+        name: Content fingerprint
+        run: |
+          content="$RUNNER_TEMP/content.txt"
+          docker run --rm -i --entrypoint python smoke - > "$content" <<'EOF'
+          import importlib.metadata as md
+          import json
+          import platform
+
+          lines = {"python==" + platform.python_version()}
+          for dist in md.distributions():
+              line = f"{dist.metadata['Name']}=={dist.version}"
+              direct_url = dist.read_text("direct_url.json")
+              commit = json.loads(direct_url).get("vcs_info", {}).get("commit_id") if direct_url else None
+              lines.add(f"{line}@{commit}" if commit else line)
+          print("\n".join(sorted(lines)))
+          EOF
+          docker run --rm --entrypoint dpkg-query smoke -W >> "$content"
+          echo "sha256=$(sha256sum "$content" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      # A failed lookup or a missing label counts as changed.
+      - id: compare
+        name: Compare with published image
+        if: github.event_name == 'schedule'
+        env:
+          FINGERPRINT: ${{ steps.fingerprint.outputs.sha256 }}
+        run: |
+          published=$(docker buildx imagetools inspect ghcr.io/tuschla/berlin-flat-hunter:latest \
+            --format '{{ index .Image.Config.Labels "org.tuschla.content-sha256" }}') || published=""
+          if [ "$published" = "$FINGERPRINT" ]; then
+            echo "no content change"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Every weekly run that passed the tests commits a changed uv.lock, so dev
+      # tools stay current too. Pushes made with GITHUB_TOKEN start no workflow
+      # run, so this commit doesn't trigger a second build.
+      - name: Commit uv.lock
+        if: github.event_name == 'schedule'
+        run: |
+          if git diff --quiet -- uv.lock; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update dependencies" -- uv.lock
+          git push origin HEAD:main
+
+      # context: git takes the sha from HEAD, so the image is tagged with the
+      # uv.lock commit when the weekly run made one.
+      - id: meta
+        if: steps.compare.outputs.changed != 'false'
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          context: git
+          images: ghcr.io/tuschla/berlin-flat-hunter
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=long,prefix=
+          labels: org.tuschla.content-sha256=${{ steps.fingerprint.outputs.sha256 }}
+
+      - if: steps.compare.outputs.changed != 'false'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
+          cache-from: ${{ github.event_name != 'schedule' && 'type=gha' || '' }}
           cache-to: type=gha,mode=max

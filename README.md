@@ -74,8 +74,13 @@ are in [`deploy/README.md`](deploy/README.md).
 
 - **Image/CI:** `.github/workflows/image.yml` builds the `Dockerfile` on every
   push to `main` and pushes `ghcr.io/tuschla/berlin-flat-hunter:latest` plus
-  `:<git sha>`. The image holds code only (Python 3.13, Chromium + chromedriver,
-  supercronic) and runs as uid:gid `568:568`.
+  `:<git sha>`. Every Monday at 05:17 UTC it also runs `uv lock --upgrade`,
+  rebuilds on the current base image and Debian packages, and compares a
+  hash of the image's Python packages and Debian packages with the label on
+  the published `:latest`. It pushes only when they differ, after committing
+  a changed `uv.lock` to `main` as "Update dependencies". The image holds
+  code only (Python 3.13, Chromium + chromedriver, supercronic) and runs as
+  uid:gid `568:568`.
 - **App:** `deploy/truenas-app.yaml`, installed via Apps > Discover > Custom App >
   Install via YAML. It has two services from that image: `hunter` (the
   `--hunter` loop) and `watchdog` (supercronic running `deploy/crontab`).
@@ -100,8 +105,10 @@ are in [`deploy/README.md`](deploy/README.md).
   - `deploy/run-job.sh` POSTs to ntfy when a cron job fails, and once per
     episode when a job has not succeeded within its max age.
   - The `watchdog` healthcheck goes unhealthy while a job is stale.
-- **Update:** push to `main`, wait for the workflow, then Apps > flathunter >
-  Update (or Redeploy); `pull_policy: always` fetches the new `:latest`.
+- **Update:** push to `main` (or let Monday's refresh push a new image), wait
+  for the workflow, then Apps > flathunter > Update (or Redeploy); TrueNAS
+  offers the update once `:latest` has a new digest, and `pull_policy: always`
+  fetches it.
 - **Logs/shell:** Apps > flathunter > Logs, and Apps > flathunter > Shell.
 
 
@@ -113,7 +120,7 @@ are in [`deploy/README.md`](deploy/README.md).
 | WBM | ✅ 7 listings | ⚠ powermail form requires WBS info + privacy checkbox; we fill basic contact fields only. **Use `dry_run: true` first.** |
 | Howoge | ✅ via TYPO3 JSON endpoint | ✅ HTTP-only POST to the TYPO3 ext:HowRealestate `doiSend` form (firstName/lastName/email + harvested cHash + `__trustedProperties`). Triggers double-opt-in email; user clicks the confirmation link to finalise. No JS / captcha as of 2026-05. |
 | Gesobau | ✅ follows the `tx_solr[page]` pagination | not implemented |
-| degewo | ✅ crawled in the page's own Warmmiete sort (the default sort's pages overlap) | not implemented |
+| degewo | ✅ crawled in the page's own Warmmiete sort (the default sort's pages overlap); a crawl short of the site's count is topped up from the Wohnfläche sort | not implemented |
 | Kleinanzeigen | ✅ 27 listings | ⚠ requires login; selectors are best-effort. **Use `dry_run: true` first.** |
 | ImmobilienScout24 | ✅ via flathunter | ❌ not implemented (heavy anti-bot) |
 | Immowelt | ❌ DataDome 403 — flathunter HTTP-only crawler can't bypass currently | ❌ not implemented |

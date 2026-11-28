@@ -4,9 +4,10 @@ The hunter runs as a TrueNAS Custom App (Docker Compose) named `flathunter`.
 `deploy/truenas-app.yaml` is the complete compose file, pasted into
 Apps > Discover > Custom App > Install via YAML. The image
 `ghcr.io/tuschla/berlin-flat-hunter` (`:latest` plus `:<git sha>`) is built by
-`.github/workflows/image.yml` on every push to `main`. It contains code only;
-config and state come from datasets. (This replaces the old systemd units in an
-Incus container.)
+`.github/workflows/image.yml` on every push to `main`, and every Monday with
+fresh dependencies and base image (pushed only when the content changed). It
+contains code only; config and state come from datasets. (This replaces the
+old systemd units in an Incus container.)
 
 ## Shared scrape, many profiles: one process
 
@@ -63,7 +64,8 @@ Services, both from the same image:
   `python scripts/crawler_watchdog.py --dry-run` or
   `python scripts/probe_url.py <url>`.
 - Config change: edit the files in the config dataset, then Apps > flathunter > Restart.
-- Update to the newest image: Apps > flathunter > Update (or Redeploy).
+- Update to the newest image: Apps > flathunter > Update (or Redeploy). After
+  Monday's refresh pushes a new image, TrueNAS offers the update.
 
 ## Dry-test before going live (recommended once)
 
