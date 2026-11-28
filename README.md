@@ -2,7 +2,7 @@
 
 Berlin-focused flat-hunting tool. Thin extension layer on top of [flathunter](https://github.com/flathunters/flathunter):
 
-- **Adds** Berlin public-housing crawlers (Gewobag, WBM, Gesobau, Howoge, degewo)
+- **Adds** Berlin public-housing crawlers (Gewobag, WBM, Gesobau, Howoge, degewo, STADT UND LAND, berlinovo)
 - **Adds** shared scraping — one crawl per source per cycle, fanned out to many profiles
 - **Adds** auto-application for Gewobag, WBM, Kleinanzeigen (Selenium) and Howoge (requests), with per-source `off`/`dry_run`/`live` modes
 - **Adds** per-source Telegram routing + an optional per-cycle heartbeat channel
@@ -121,6 +121,8 @@ are in [`deploy/README.md`](deploy/README.md).
 | Howoge | ✅ via TYPO3 JSON endpoint | ✅ HTTP-only POST to the TYPO3 ext:HowRealestate `doiSend` form (firstName/lastName/email + harvested cHash + `__trustedProperties`). Triggers double-opt-in email; user clicks the confirmation link to finalise. No JS / captcha as of 2026-05. |
 | Gesobau | ✅ follows the `tx_solr[page]` pagination | not implemented |
 | degewo | ✅ crawled in the page's own Warmmiete sort (the default sort's pages overlap); a crawl short of the site's count is topped up from the Wohnfläche sort | not implemented |
+| STADT UND LAND | ✅ via the site's JSON search API (`immoSearch`, flats only, 10 per call) | not implemented |
+| berlinovo | ✅ regular flats via the Drupal search's `rel="next"` pager; size and Kaltmiete from each listing's `?_format=json` node (cached per URL). Furnished apartments (staff-only, student, Azubi, business stays of up to 12 months) are excluded | not implemented |
 | Kleinanzeigen | ✅ 27 listings | ⚠ requires login; selectors are best-effort. **Use `dry_run: true` first.** |
 | ImmobilienScout24 | ✅ via flathunter | ❌ not implemented (heavy anti-bot) |
 | Immowelt | ❌ DataDome 403 — flathunter HTTP-only crawler can't bypass currently | ❌ not implemented |
@@ -160,6 +162,8 @@ This repo adds:
 | Howoge | Berlin east public housing | ✅ | ✅ |
 | Gesobau | Berlin north public housing | ✅ |  |
 | degewo | Berlin public housing | ✅ |  |
+| STADT UND LAND | Berlin south-east public housing | ✅ |  |
+| berlinovo | Berlin public housing (regular flats only) | ✅ |  |
 
 Every crawler of this repo derives a listing's id from its detail URL
 (`berlin_flat_hunter/crawlers/common.py: listing_id`), because the sites' own
@@ -169,10 +173,8 @@ amount ("Auf Anfrage"); `price_cold` / `price_warm` hold the split where known.
 
 ### Other Berlin public housing (not yet supported)
 
-These sites are JS-rendered SPAs and would need Selenium-based crawlers
-(non-trivial to add):
-
-- **Stadt und Land, WBG 1892, Berlinovo** — smaller Berlin public housing
+Not crawled: **WBG 1892** and the other cooperatives (Genossenschaften), which
+mostly fill flats from their members' waiting lists.
 
 PRs welcome.
 

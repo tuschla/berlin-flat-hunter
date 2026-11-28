@@ -32,6 +32,8 @@ SOURCE_URLS = {
     "howoge": "https://www.howoge.de/immobiliensuche/wohnungssuche.html",
     "wbm": "https://www.wbm.de/wohnungen-berlin/angebote/",
     "gesobau": "https://www.gesobau.de/mieten/wohnungssuche.html",
+    "stadtundland": "https://www.stadtundland.de/wohnungssuche",
+    "berlinovo": "https://www.berlinovo.de/de/wohnungen/suche",
 }
 
 _SEND_MODES = ("off", "dry_run", "live")

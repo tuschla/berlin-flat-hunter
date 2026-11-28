@@ -1,0 +1,786 @@
+<!-- Captured 2026-11-28 from https://www.berlinovo.de/de/wohnungen/suche with a Warmmiete range of 1 to 2 EUR (the site's zero-result state). -->
+<!DOCTYPE html>
+<html lang="de" dir="ltr" prefix="content: http://purl.org/rss/1.0/modules/content/  dc: http://purl.org/dc/terms/  foaf: http://xmlns.com/foaf/0.1/  og: http://ogp.me/ns#  rdfs: http://www.w3.org/2000/01/rdf-schema#  schema: http://schema.org/  sioc: http://rdfs.org/sioc/ns#  sioct: http://rdfs.org/sioc/types#  skos: http://www.w3.org/2004/02/skos/core#  xsd: http://www.w3.org/2001/XMLSchema# ">
+  <head>
+    <meta charset="utf-8" />
+<link rel="canonical" href="http://www.berlinovo.de/de/wohnungen/suche" />
+<meta name="description" content="Schnell, einfach und komfortabel ins neue Zuhause
+
+Sie suchen eine Wohnung, die genau zu Ihnen passt? In einem ansprechenden und sicheren Wohnumfeld? Und zu einer fairen Miete? Dann sind Sie hier genau richtig. Wählen Sie einfach aus täglich aktualisierten, provisionsfreien Angeboten Ihre Wunschwohnung aus." />
+<meta name="Generator" content="Drupal 9 (https://www.drupal.org)" />
+<meta name="MobileOptimized" content="width" />
+<meta name="HandheldFriendly" content="true" />
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+<meta http-equiv="x-ua-compatible" content="ie=edge" />
+<link rel="icon" href="/favicon_2024.ico" type="image/vnd.microsoft.icon" />
+<link rel="alternate" hreflang="de" href="http://www.berlinovo.de/de/wohnungen/suche" />
+<link rel="alternate" hreflang="en" href="http://www.berlinovo.de/en/housing/search" />
+
+    <title>Suche Wohnungen | berlinovo</title>
+    <link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/core.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/ajax-progress.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/align.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/autocomplete-loading.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/fieldgroup.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/container-inline.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/clearfix.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/details.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/hidden.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/item-list.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/js.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/nowrap.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/position-container.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/progress.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/reset-appearance.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/resize.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/sticky-header.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/system-status-counter.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/system-status-report-counters.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/system-status-report-general-info.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/tabledrag.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/tablesort.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/system/css/components/tree-child.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/modules/views/css/views.module.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/modules/contrib/jquery_ui_slider/jquery.ui/themes/base/slider.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/libraries/jquery-ui-slider-pips/dist/jquery-ui-slider-pips.min.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/modules/contrib/facets/modules/facets_range_widget/css/slider.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/modules/contrib/leaflet/js/leaflet/dist/leaflet.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/modules/contrib/leaflet/modules/leaflet_markercluster/js/leaflet_markercluster/dist/MarkerCluster.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/modules/contrib/leaflet/modules/leaflet_markercluster/js/leaflet_markercluster/dist/MarkerCluster.Default.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/modules/contrib/search_api_location/modules/facets_map_widget/css/facets_map.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/core/assets/vendor/jquery.ui/themes/base/theme.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/modules/contrib/facets/css/hierarchical.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/themes/contrib/bootstrap_barrio/css/components/node.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/themes/custom/berlinovo_classic_b4_sass/css/style.min.css?tonf8k" />
+<link rel="stylesheet" media="all" href="/themes/contrib/bootstrap_barrio/css/components/breadcrumb.css?tonf8k" />
+
+    
+  </head>
+  <body class="layout-no-sidebars page-node-217 theme-wohnungen path-node node--type-layout-page">
+    <a href="#main-content" class="visually-hidden focusable skip-link">
+      Direkt zum Inhalt
+    </a>
+    
+      <div class="dialog-off-canvas-main-canvas" data-off-canvas-main-canvas>
+    <div id="page-wrapper">
+  <div id="page">
+          <header id="header" class="header" role="banner" aria-label="Site header">
+        
+          <nav class="navbar bg-transparent navbar-expand-md" id="navbar-main">
+                        <div class="container">
+                          <div class="section-1 full">
+                <div class="left">
+                  <div class="actions">
+                    <button class="navbar-toggler navbar-toggler-right" type="button" data-toggle="collapse" data-target="#CollapsingNavbar" aria-controls="CollapsingNavbar" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+                    <button class="search navbar-toggler"><span class="search-icon"><span class="sr-only">Suche</span></span></button>
+                  </div>
+                  
+                                      <section class="region region-secondary-menu">
+    <div class="language-switcher-language-url block block-language block-language-blocklanguage-interface" id="block-languageswitcher-2" role="navigation">
+  
+    
+      <div class="content">
+      
+
+  <nav class="links nav links-inline"><span hreflang="de" data-drupal-link-query="{&quot;w&quot;:[&quot;warmmiete:(min:1,max:2,all_min:310,all_max:1266)&quot;]}" data-drupal-link-system-path="node/217" class="de nav-link is-active"><a href="/de/wohnungen/suche?w%5B0%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29" class="language-link is-active" hreflang="de" data-drupal-link-query="{&quot;w&quot;:[&quot;warmmiete:(min:1,max:2,all_min:310,all_max:1266)&quot;]}" data-drupal-link-system-path="node/217"><span class="de"><span class="prefix">de</span><span class="native" >Deutsch</span></span></a></span><span hreflang="en" data-drupal-link-query="{&quot;w&quot;:[&quot;warmmiete:(min:1,max:2,all_min:310,all_max:1266)&quot;]}" data-drupal-link-system-path="node/217" class="en nav-link"><a href="/en/housing/search?w%5B0%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29" class="language-link" hreflang="en" data-drupal-link-query="{&quot;w&quot;:[&quot;warmmiete:(min:1,max:2,all_min:310,all_max:1266)&quot;]}" data-drupal-link-system-path="node/217"><span class="en"><span class="prefix">en</span><span class="native" >English</span></span></a></span></nav>
+
+    </div>
+  </div>
+<nav role="navigation" aria-labelledby="block-secondarymenu-menu" id="block-secondarymenu" class="block block-menu navigation menu--secondary-menu">
+            
+  <h2 class="sr-only" id="block-secondarymenu-menu">Secondary menu</h2>
+  
+
+        
+              <ul block="block-secondarymenu" class="clearfix nav">
+                    <li class="nav-item">
+                <a href="/de" class="nav-link wohnungen apartments not-common nav-link--de" data-drupal-link-system-path="&lt;front&gt;">Startseite</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/impressum-0" class="nav-link not-common apartments nav-link--de-impressum-0" data-drupal-link-system-path="node/2050">Impressum</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/impressum" class="nav-link common  not-apartments nav-link--de-impressum" data-drupal-link-system-path="node/2053">Impressum</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/erklaerung-zur-barrierefreiheit" class="nav-link common nav-link--de-erklaerung-zur-barrierefreiheit" data-drupal-link-system-path="node/3683">Barrierefreiheit</a>
+              </li>
+                <li class="nav-item menu-item--collapsed">
+                <a href="/de/apartments/datenschutz" class="nav-link not-common apartments nav-link--de-apartments-datenschutz" data-drupal-link-system-path="node/2049">Datenschutz </a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/datenschutz" class="nav-link common not-apartments nav-link--de-datenschutz" data-drupal-link-system-path="node/2048">Datenschutz</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/presse" class="nav-link common nav-link--de-presse" data-drupal-link-system-path="node/1498">Presse</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/kontakt" class="nav-link common nav-link--de-kontakt" data-drupal-link-system-path="node/2051">Kontakt</a>
+              </li>
+        </ul>
+  
+
+
+  </nav>
+
+  </section>
+
+                                  </div>
+                <div class="right">
+                    <nav role="navigation" aria-labelledby="block-logomenu-menu" id="block-logomenu" class="block block-menu navigation menu--logo-menu">
+            
+  <h2 class="sr-only" id="block-logomenu-menu">Logo-Menu</h2>
+  
+
+        
+              <ul block="block-logomenu" class="clearfix nav">
+                    <li class="nav-item apartments">
+                <a href="/de/apartments/suche" class="nav-link apartments nav-link--de-apartments-suche" data-drupal-link-system-path="node/221"><span class="sr-only">Startseite Apartments</span></a>
+              </li>
+                <li class="nav-item wohnungen">
+                <a href="/de/wohnungen" class="nav-link wohnungen nav-link--de-wohnungen" data-drupal-link-system-path="node/2113"><span class="sr-only">Startseite Wohnungen</span></a>
+              </li>
+                <li class="nav-item common not-wohnungen not-apartments">
+                <a href="/de" class="nav-link common not-wohnungen not-apartments nav-link--de" data-drupal-link-system-path="&lt;front&gt;"><span class="sr-only">Startseite</span></a>
+              </li>
+        </ul>
+  
+
+
+  </nav>
+
+
+                </div>
+              </div>
+
+                <div class="section-2 collapse navbar-collapse full" id="CollapsingNavbar">
+                      <nav role="navigation" aria-labelledby="block-mainnavigation-menu" id="block-mainnavigation" class="block block-menu navigation menu--main">
+            
+  <h2 class="sr-only" id="block-mainnavigation-menu">Main navigation</h2>
+  
+
+        
+              <ul block="block-mainnavigation" class="clearfix nav navbar-nav">
+                    <li class="nav-item menu-item--expanded active dropdown">
+                          <a href="/de/wohnungen" class="nav-link active wohnungen nav-link--de-wohnungen" data-drupal-link-system-path="node/2113">Wohnungen</a>
+          <a href="#" class="dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="sr-only">Ausklappen/Einklappen</span></a>
+                        <ul class="dropdown-menu">
+                    <li class="dropdown-item active">
+                          <a href="/de/wohnungen/suche" class="active nav-link--de-wohnungen-suche" data-drupal-link-system-path="node/217">Detailsuche</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/wohnungen/wohnanlagen" class="nav-link--de-wohnungen-wohnanlagen" data-drupal-link-system-path="node/1171">Wohnanlagen</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/wohnungen/fairpoint-ihr-servicecenter" class="nav-link--de-wohnungen-fairpoint-ihr-servicecenter" data-drupal-link-system-path="node/1413">Servicecenter</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/wohnungen/mieterservice-wir-sind-fuer-sie-da" class="nav-link--de-wohnungen-mieterservice-wir-sind-fuer-sie-da" data-drupal-link-system-path="node/223">Mieterservice</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/wohnungen/fuer-nachbarschaftliches-engagement-mieterbeiraete-bei-berlinovo" class="nav-link--de-wohnungen-fuer-nachbarschaftliches-engagement-mieterbeiraete-bei-berlinovo" data-drupal-link-system-path="node/5588">Mieterbeiräte</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/wohnungen/energieverbrauch-senken-kosten-sparen" class="nav-link--de-wohnungen-energieverbrauch-senken-kosten-sparen" data-drupal-link-system-path="node/4047">Energiesparen</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/wohnungen/sie-suchen-nach-ihrem-neuen-zuhause-bei-uns-wohnen-sie-richtig" class="nav-link--de-wohnungen-sie-suchen-nach-ihrem-neuen-zuhause-bei-uns-wohnen-sie-richtig" data-drupal-link-system-path="node/2087">Häufige Fragen</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="nav-item menu-item--expanded dropdown">
+                          <a href="/de/apartments" class="nav-link apartments nav-link--de-apartments" data-drupal-link-system-path="node/2054">Apartments</a>
+          <a href="#" class="dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="sr-only">Ausklappen/Einklappen</span></a>
+                        <ul class="dropdown-menu">
+                    <li class="dropdown-item">
+                          <a href="/de/apartments/suche" class="nav-link--de-apartments-suche" data-drupal-link-system-path="node/221">Detailsuche</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/apartments/mieterservice" class="nav-link--de-apartments-mieterservice" data-drupal-link-system-path="node/226">Mieterservice</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/apartments/firmenservice" class="nav-link--de-apartments-firmenservice" data-drupal-link-system-path="node/2052">Firmenservice</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/apartments/apartmentanlagen" class="nav-link--de-apartments-apartmentanlagen" data-drupal-link-system-path="node/1213">Apartmentanlagen</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/apartments/team" class="nav-link--de-apartments-team" data-drupal-link-system-path="node/2062">Team</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="nav-item menu-item--expanded dropdown">
+                          <a href="/de/gewerbe" class="nav-link gewerbe nav-link--de-gewerbe" data-drupal-link-system-path="node/50">Gewerbe</a>
+          <a href="#" class="dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="sr-only">Ausklappen/Einklappen</span></a>
+                        <ul class="dropdown-menu">
+                    <li class="dropdown-item">
+                          <a href="/de/gewerbe" class="gewerbe nav-link--de-gewerbe" data-drupal-link-system-path="node/50">Suche Gewerbe</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/gewerbe/mieterservice-fur-gewerbekunden-wir-sind-fur-sie-da" class="nav-link--de-gewerbe-mieterservice-fur-gewerbekunden-wir-sind-fur-sie-da" data-drupal-link-system-path="node/2117">Mieterservice</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/gewerbe/referenzen" class="nav-link--de-gewerbe-referenzen" data-drupal-link-system-path="node/2120">Referenzen</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/gewerbe/ihr-personliches-suchprofil" class="nav-link--de-gewerbe-ihr-personliches-suchprofil" data-drupal-link-system-path="node/2118">Suchprofil</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="nav-item">
+                          <a href="/de/verkauf" class="nav-link nav-link--de-verkauf" data-drupal-link-system-path="node/1414">Verkauf</a>
+              </li>
+                <li class="nav-item">
+                          <a href="/de/ankauf" class="nav-link nav-link--de-ankauf" data-drupal-link-system-path="node/2072">Ankauf</a>
+              </li>
+                <li class="nav-item">
+                          <a href="/de/neugeschaeft" class="nav-link nav-link--de-neugeschaeft" data-drupal-link-system-path="node/5355">Neugeschäft</a>
+              </li>
+                <li class="nav-item menu-item--expanded dropdown">
+                          <a href="/de/seite/%C3%BCber-berlinovo/profil" class="nav-link nav-link--de-seite-c3bcber-berlinovo-profil" data-drupal-link-system-path="node/2045">Über uns</a>
+          <a href="#" class="dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="sr-only">Ausklappen/Einklappen</span></a>
+                        <ul class="dropdown-menu">
+                    <li class="dropdown-item">
+                          <a href="/de/ueber-uns/unsere-kennzahlen" class="nav-link--de-ueber-uns-unsere-kennzahlen" data-drupal-link-system-path="node/2043">Kennzahlen</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/ueber-uns/geschaeftsfuehrung" class="nav-link--de-ueber-uns-geschaeftsfuehrung" data-drupal-link-system-path="node/2047">Geschäftsführung</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/ueber-uns/aufsichtsrat" class="nav-link--de-ueber-uns-aufsichtsrat" data-drupal-link-system-path="node/2041">Supervisory Board</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/ueber-uns/bereichsleitung" class="nav-link--de-ueber-uns-bereichsleitung" data-drupal-link-system-path="node/2044">Division Manager</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/uber-uns/soziales-engagement" class="nav-link--de-uber-uns-soziales-engagement" data-drupal-link-system-path="node/2121">Engagement</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/compliance-der-berlinovo" class="nav-link--de-compliance-der-berlinovo" data-drupal-link-system-path="node/11304">Compliance in der berlinovo</a>
+              </li>
+                <li class="dropdown-item">
+                          <a href="/de/seite/%C3%BCber-berlinovo/profil/datenschutzbeauftragte" class="nav-link--de-seite-c3bcber-berlinovo-profil-datenschutzbeauftragte" data-drupal-link-system-path="node/2070">Datenschutzbeauftragte</a>
+              </li>
+        </ul>
+  
+              </li>
+                <li class="nav-item">
+                          <a href="/de/karriere-info" class="nav-link nav-link--de-karriere-info" data-drupal-link-system-path="node/3017">Karriere</a>
+              </li>
+        </ul>
+  
+
+
+  </nav>
+
+
+                        	          </div>
+
+
+
+                        </div>
+                      </nav>
+              </header>
+              <div class="highlighted">
+        <aside class="container section clearfix" role="complementary">
+            <div data-drupal-messages-fallback class="hidden"></div>
+
+
+        </aside>
+      </div>
+            <div id="main-wrapper" class="layout-main-wrapper clearfix">
+              <div id="main" class="container">
+          
+          <div class="row row-offcanvas row-offcanvas-left clearfix">
+              <main class="main-content col order-first" id="content" role="main">
+                <section class="section">
+                  <a id="main-content" tabindex="-1"></a>
+                    <div id="block-berlinovo-classic-b4-sass-content" class="block block-system block-system-main-block">
+  
+    
+      <div class="content">
+      
+
+<article data-history-node-id="217" role="article" about="/de/wohnungen/suche" class="node node--type-layout-page node--view-mode-full clearfix">
+  <header>
+    
+        
+      </header>
+  <div class="node__content clearfix">
+    <section class="layout search has-sidebar-first float">
+
+  <div class="hero hero-col layout-builder-block">
+      <div class="content-wrapper">
+        <div class="content row">
+          <div class="views-element-container block block-views block-views-blockbilder-block-10">
+  
+    
+      <div class="content">
+      <div><div class="carousel slide carousel-fade view view-bilder view-id-bilder view-display-id-block_10 js-view-dom-id-1fcb670c2cdfe99c0fe389438fc21c6cb6fcfb5eb951c9a08193272370fc609a">
+  
+    
+      
+      <div class="view-content row">
+          <div class="carousel-item views-row">
+    <div class="views-field views-field-field-image"><div class="field-content">  <img src="/sites/default/files/styles/hero_slim/public/images/dafuer_banner_blau.jpg?itok=3j1AJrmF" width="1948" height="366" alt="Da für Berlin Header stadnass" loading="lazy" typeof="foaf:Image" class="image-style-hero-slim" />
+
+
+</div></div>
+  </div>
+    <div class="carousel-item views-row">
+    <div class="views-field views-field-field-image"><div class="field-content">  <img src="/sites/default/files/styles/hero_slim/public/images/dafuer_banner_lila.jpg?itok=n1CMYzjt" width="1948" height="366" alt="Da für Berlin Header flieder" loading="lazy" typeof="foaf:Image" class="image-style-hero-slim" />
+
+
+</div></div>
+  </div>
+
+    </div>
+  
+          </div>
+</div>
+
+    </div>
+  </div>
+
+         </div>
+      </div>
+  </div>
+  <div class="page col-12">
+    <div class="content">
+      <div class="row">
+        <div class="sidebar sidebar-first-col sidebar-first filter" >
+          <div class="content-wrapper">
+            <div class="content row">
+              <div class="block">
+                <div class="content">
+                  <h2 >
+                     <a class="d-sm-none dropdown-toggle" data-toggle="collapse" href="#search-layout-filters" role="button" aria-expanded="false" aria-controls="search-layout-filters">
+                      Suche verfeinern
+                     </a>
+                     <span class="d-none d-sm-inline">
+                      Suche verfeinern
+                     </span>
+                  </h2>
+                  <div id="search-layout-filters" class="collapse d-sm-block">
+                    <div class="maps layout-builder-block ">
+                      <div class="facet-inactive block-facet--rpt block block-facets block-facet-blocklage-geofield">
+  
+    
+      <div class="content">
+      <div class="facets-map" id="lage_geofield"></div>
+
+    </div>
+  </div>
+
+                    </div>
+                    <div class="facets layout-builder-block ">
+                      <div class="facet-inactive hidden block-facet--checkbox block block-facets block-facet-blockwohungen-region">
+  
+      <h2>Filtern nach Region/Ort</h2>
+    
+      <div class="content">
+      <div data-drupal-facet-id="wohungen_region" class="facet-empty facet-hidden"><div class="facets-widget-checkbox">
+      
+</div>
+</div>
+
+    </div>
+  </div>
+<div class="facet-inactive hidden block-facet--checkbox block block-facets block-facet-blockwohnungen-geschoss">
+  
+      <h2>Filtern nach Geschoss</h2>
+    
+      <div class="content">
+      <div data-drupal-facet-id="wohnungen_geschoss" class="facet-empty facet-hidden"><div class="facets-widget-checkbox">
+      
+</div>
+</div>
+
+    </div>
+  </div>
+<div class="facet-inactive block-facet--range-slider block block-facets block-facet-blockwohnungen-wohnflaeche">
+  
+      <h2>Wohnfläche</h2>
+    
+      <div class="content">
+      <div class="facets-widget-range_slider">
+      <ul data-drupal-facet-id="wohnungen_wohnflaeche" data-drupal-facet-alias="wohnungen_wohnflaeche" class="facet-inactive item-list__range_slider"><li><div class="facet-slider" id="wohnungen_wohnflaeche"></div>
+</li></ul>
+</div>
+
+    </div>
+  </div>
+<div class="facet-active block-facet--range-slider block block-facets block-facet-blockwarmmiete">
+  
+      <h2>Warmmiete</h2>
+    
+      <div class="content">
+      <div class="facets-widget-range_slider">
+      <ul data-drupal-facet-id="warmmiete" data-drupal-facet-alias="warmmiete" class="facet-active item-list__range_slider"><li><div class="facet-slider" id="warmmiete"></div>
+</li></ul>
+</div>
+
+    </div>
+  </div>
+<div class="facet-inactive block-facet--range-slider block block-facets block-facet-blockwohnungen-zimmer">
+  
+      <h2>Zimmer</h2>
+    
+      <div class="content">
+      <div class="facets-widget-range_slider">
+      <ul data-drupal-facet-id="wohnungen_zimmer" data-drupal-facet-alias="wohnungen_zimmer" class="facet-inactive item-list__range_slider"><li><div class="facet-slider" id="wohnungen_zimmer"></div>
+</li></ul>
+</div>
+
+    </div>
+  </div>
+<div class="facet-inactive hidden block-facet--checkbox type-booelan no-title block block-facets block-facet-blockwohnungen-balkon">
+  
+    
+      <div class="content">
+      <div data-drupal-facet-id="wohnungen_balkon" class="facet-empty facet-hidden"><div class="facets-widget-checkbox">
+      
+</div>
+</div>
+
+    </div>
+  </div>
+<div class="facet-inactive hidden block-facet--checkbox type-booelan no-title block block-facets block-facet-blockwohnungen-aufzug">
+  
+    
+      <div class="content">
+      <div data-drupal-facet-id="wohnungen_aufzug" class="facet-empty facet-hidden"><div class="facets-widget-checkbox">
+      
+</div>
+</div>
+
+    </div>
+  </div>
+<div class="facet-inactive hidden block-facet--checkbox type-booelan no-title block block-facets block-facet-blockwohnung-wbs">
+  
+    
+      <div class="content">
+      <div data-drupal-facet-id="wohnung_wbs" class="facet-empty facet-hidden"><div class="facets-widget-checkbox">
+      
+</div>
+</div>
+
+    </div>
+  </div>
+<div class="facet-inactive hidden block-facet--checkbox block block-facets block-facet-blockwohnungen-seniorenfreundlich">
+  
+    
+      <div class="content">
+      <div data-drupal-facet-id="wohnungen_seniorenfreundlich" class="facet-empty facet-hidden"><div class="facets-widget-checkbox">
+      
+</div>
+</div>
+
+    </div>
+  </div>
+
+                    </div>
+                  </div>
+                 </div>
+               </div>
+            </div>
+          </div>
+        </div>
+        <div class="main-col">
+          <div class="content-wrapper">
+            <div class="content">
+              <div class="breadcrumbs layout-builder-block">
+                <div class="block block-system block-system-breadcrumb-block">
+  
+    
+      <div class="content">
+      
+
+  <nav role="navigation" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+                  <li class="breadcrumb-item">
+          <a href="/de">Startseite</a>
+        </li>
+                        <li class="breadcrumb-item">
+          <a href="/de/wohnungen">Wohnungen</a>
+        </li>
+                        <li class="breadcrumb-item active">
+          Detailsuche
+        </li>
+              </ol>
+  </nav>
+
+    </div>
+  </div>
+
+              </div>
+              <div class="body layout-builder-block ">
+                <div class="block block-layout-builder block-field-blocknodelayout-pagetitle">
+  
+    
+      <div class="content">
+      <span class="field field--name-title field--type-string field--label-hidden"><h1>Suche Wohnungen</h1></span>
+
+    </div>
+  </div>
+<div class="block block-layout-builder block-field-blocknodelayout-pagebody">
+  
+    
+      <div class="content">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><p><strong>Schnell, einfach und komfortabel ins neue Zuhause</strong></p>
+
+<p>Sie suchen eine Wohnung, die genau zu Ihnen passt? In einem ansprechenden und sicheren Wohnumfeld? Und zu einer fairen Miete? Dann sind Sie hier genau richtig. Wählen Sie einfach aus täglich aktualisierten, provisionsfreien Angeboten Ihre Wunschwohnung aus.</p>
+
+<p>Ob City- oder Grünanlage, Neubau oder Altbau, zur Modernisierung oder bereits komplett saniert, gefördert oder frei finanziert – unsere Wohnungsangebote sind so vielfältig, dass Sie sicher etwas Passendes zu Ihren individuellen Ansprüchen, Ihrem Geldbeutel und Ihrer Lebenslage finden.</p></div>
+      
+    </div>
+  </div>
+
+              </div>
+              <div class="header layout-builder-block ">
+                <div class="block block-search-api-sorts block-search-api-sorts-blockviews-blocksuche-wohnungen__block-1">
+  
+      <h2>Sortierung nach</h2>
+    
+      <div class="content">
+      <div class="item-list"><ul class="search-api-sorts search-api-sorts--views-blocksuche-wohnungen__block-1 list-group"><li class="list-group-item"><a href="/de/wohnungen/suche?w%5B0%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29&amp;sort=field_available_date&amp;order=asc"  class="sort-item sort-asc is-active sort-item--field_available_date">Verfügbarkeit<span class="tablesort tablesort--asc">
+  <span class="visually-hidden">
+    Aufsteigend sortieren
+      </span>
+</span>
+</a>
+</li><li class="list-group-item"><a href="/de/wohnungen/suche?w%5B0%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29&amp;sort=field_net_area&amp;order=asc"  class="sort-item sort-item--field_net_area">Fläche</a>
+</li><li class="list-group-item"><a href="/de/wohnungen/suche?w%5B0%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29&amp;sort=field_total_rent&amp;order=asc"  class="sort-item sort-item--field_total_rent">Warmmiete</a>
+</li></ul></div>
+    </div>
+  </div>
+<div data-drupal-facets-summary-id="suche_wohnugen_ergebnisse" class="block block-facets-summary block-facets-summary-blocksuche-wohnugen-ergebnisse">
+  
+    
+      <div class="content">
+      <ul class="empty"><li><span class="source-summary-count count-0">
+  0 Ergebnisse gefunden</span>
+</li><li class="facet-summary-item--facet"><a href="/de/wohnungen/suche?w%5B0%5D=lage_geofield%3A__RPT_JSON__&amp;w%5B1%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29" rel="nofollow">  <span class="facet-item__status js-facet-deactivate">(-)</span>
+<span class="facet-item__value">heatmap</span>
+</a></li></ul>
+    </div>
+  </div>
+
+              </div>
+              <div class="results layout-builder-block ">
+                <div class="views-element-container block block-views block-views-blocksuche-wohnungen-block-1">
+  
+    
+      <div class="content">
+      <div><div class="view view-suche-wohnungen view-id-suche_wohnungen view-display-id-block_1 js-view-dom-id-fc3fc0e45c363c415f5359e739b37b510b34d4e0290d75debbe9ace3a25f03df">
+  
+    
+      
+      <div class="view-empty">
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><h4>Diese Suchanfrage liefert leider keine Ergebnisse.</h4>
+
+<p>Setzen Sie am besten die Suchparameter <a href="?">zurück</a>.</p></div>
+      
+    </div>
+  
+              
+          </div>
+</div>
+
+    </div>
+  </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar sidebar-main-col sidebar-main filter" >
+          <div class="content-wrapper">
+            <div class="content">
+              <div class="layout-builder-block row">
+                
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </div>
+</article>
+
+    </div>
+  </div>
+
+
+                </section>
+              </main>
+                                  </div>
+        </div>
+          </div>
+              <footer class="site-footer clearfix">
+                  <div class="container">
+            <div class="row">
+              <div class="col-12 footer-col">
+
+                    <section class="row region region-footer">
+    <nav role="navigation" aria-labelledby="block-secondarymenu-2-menu" id="block-secondarymenu-2" class="block block-menu navigation menu--secondary-menu">
+            
+  <h2 class="sr-only" id="block-secondarymenu-2-menu">Secondary menu</h2>
+  
+
+        
+              <ul block="block-secondarymenu-2" class="clearfix nav">
+                    <li class="nav-item">
+                <a href="/de" class="nav-link wohnungen apartments not-common nav-link--de" data-drupal-link-system-path="&lt;front&gt;">Startseite</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/impressum-0" class="nav-link not-common apartments nav-link--de-impressum-0" data-drupal-link-system-path="node/2050">Impressum</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/impressum" class="nav-link common  not-apartments nav-link--de-impressum" data-drupal-link-system-path="node/2053">Impressum</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/erklaerung-zur-barrierefreiheit" class="nav-link common nav-link--de-erklaerung-zur-barrierefreiheit" data-drupal-link-system-path="node/3683">Barrierefreiheit</a>
+              </li>
+                <li class="nav-item menu-item--collapsed">
+                <a href="/de/apartments/datenschutz" class="nav-link not-common apartments nav-link--de-apartments-datenschutz" data-drupal-link-system-path="node/2049">Datenschutz </a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/datenschutz" class="nav-link common not-apartments nav-link--de-datenschutz" data-drupal-link-system-path="node/2048">Datenschutz</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/presse" class="nav-link common nav-link--de-presse" data-drupal-link-system-path="node/1498">Presse</a>
+              </li>
+                <li class="nav-item">
+                <a href="/de/kontakt" class="nav-link common nav-link--de-kontakt" data-drupal-link-system-path="node/2051">Kontakt</a>
+              </li>
+        </ul>
+  
+
+
+  </nav>
+<div id="block-kontakt" class="view-mode-full block block-block-content block-block-content09ff37b2-cbd6-45f2-b144-82ae99ea0751">
+  
+    
+      <div class="content">
+      
+            <div class="field field--name-field-title field--type-string field--label-hidden field__item">Kontakt</div>
+      
+            <div class="clearfix text-formatted field field--name-body field--type-text-with-summary field--label-hidden field__item"><p>Berlinovo Immobilien Gesellschaft mbH<br />
+Linkstraße 10<br />
+10785 Berlin<br />
+T +49 30 25441-0<br />
+<a href="mailto:welcome@berlinovo.de">welcome@berlinovo.de</a></p>
+
+<p><a href="https://www.facebook.com/berlinovo/">facebook</a><br />
+<a href="https://www.instagram.com/berlinovogram/">instagram</a></p></div>
+      
+    </div>
+  </div>
+
+  </section>
+
+              </div>
+            </div>
+          </div>
+              </footer>
+      </div>
+</div>
+<style>
+.sidebar .row > .block.block-berlinovo-apartment-mietanfrage .hl2, 
+.sidebar section.layout > .block.block-berlinovo-apartment-mietanfrage .hl2, 
+.sidebar .row > .block.block-berlinovo-apartment-app .hl2, 
+.sidebar section.layout > .block.block-berlinovo-apartment-app .hl2, 
+.sidebar .row > .block.block-berlinovo-apartment-vermietungshotline .hl2, 
+.sidebar section.layout > .block.block-berlinovo-apartment-vermietungshotline .hl2 {
+    background-color: rgb(200, 173, 219);
+}
+.sidebar .hl2 {
+	font-family: "Graphik Bold";
+	display:block;
+    padding-bottom: 5px;
+    text-shadow: rgb(255, 255, 255) 0px 1px 0px;
+    font-size: 1.09375rem;
+    line-height: 1.2;
+    margin: 0px 0px 0.5rem;
+    border-bottom: 1px solid rgb(222, 222, 222);
+}
+.sidebar .hl2 a{    
+	text-decoration: none !important;
+	display:block !important;
+}
+.sidebar .hl2 a:after{display:none !important}
+.block-caption, form .hl2, .sidebar .row > .block .hl2 {
+    font-size: 1.143em;
+    line-height: 45px;
+    height: 45px;
+    font-weight: bold;
+    text-shadow: none;
+    background-color: rgb(0, 0, 0);
+    color: rgb(255, 255, 255);
+    padding: 0px 15px;
+    margin: 0px;
+    border-bottom: 0px;
+}
+</style>
+  </div>
+
+    
+    <script type="application/json" data-drupal-selector="drupal-settings-json">{"path":{"baseUrl":"\/","scriptPath":null,"pathPrefix":"de\/","currentPath":"node\/217","currentPathIsAdmin":false,"isFront":false,"currentLanguage":"de","currentQuery":{"w":["warmmiete:(min:1,max:2,all_min:310,all_max:1266)"]}},"pluralDelimiter":"\u0003","suppressDeprecationErrors":true,"facets_views_ajax":{"facets_summary_ajax":{"facets_summary_id":"suche_wohnugen_ergebnisse","view_id":"suche_wohnungen","current_display_id":"block_1","ajax_path":"\/de\/views\/ajax"}},"facets":{"sliders":{"wohnungen_zimmer":{"min":0,"max":1,"prefix":"","suffix":"","step":1,"range":true,"url":"\/de\/wohnungen\/suche?w%5B0%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29\u0026w%5B1%5D=wohnungen_zimmer%3A%28min%3A__range_slider_min__%2Cmax%3A__range_slider_max__%2Call_min%3A__range_slider_all_min__%2Call_max%3A__range_slider_all_max__%29","values":[0,1,0,1]},"warmmiete":{"min":310,"max":1270,"prefix":"","suffix":"","step":5,"range":true,"url":"\/de\/wohnungen\/suche?w%5B0%5D=warmmiete%3A%28min%3A__range_slider_min__%2Cmax%3A__range_slider_max__%2Call_min%3A__range_slider_all_min__%2Call_max%3A__range_slider_all_max__%29","values":[1,2,310,1270]},"wohnungen_wohnflaeche":{"min":0,"max":1,"prefix":"","suffix":"","step":1,"range":true,"url":"\/de\/wohnungen\/suche?w%5B0%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29\u0026w%5B1%5D=wohnungen_wohnflaeche%3A%28min%3A__range_slider_min__%2Cmax%3A__range_slider_max__%2Call_min%3A__range_slider_all_min__%2Call_max%3A__range_slider_all_max__%29","values":[0,1,0,1]}},"map":{"id":"lage_geofield","url":"\/de\/wohnungen\/suche?w%5B0%5D=lage_geofield%3A__RPT_JSON__\u0026w%5B1%5D=warmmiete%3A%28min%3A1%2Cmax%3A2%2Call_min%3A310%2Call_max%3A1266%29","results":{"gridLevel":4,"columns":38,"rows":63,"minX":4.21875,"maxX":17.578125,"minY":45.703125,"maxY":56.77734375,"counts_ints2D":null},"field":"field_location_geofield","active":{"geom":"[\u00224.438167786249323 45.82879925192134\u0022 TO \u002217.533870911249323 56.75272287205736\u0022]","zoom":8}}},"user":{"uid":0,"permissionsHash":"6150aed6a71d473a6a6a8cdf9f3b0e84cdd9a3bd1d84e606b438d7d5901edcb5"}}</script>
+<script src="/core/assets/vendor/jquery/jquery.min.js?v=3.6.0"></script>
+<script src="/core/misc/polyfills/element.matches.js?v=9.3.0"></script>
+<script src="/core/misc/polyfills/object.assign.js?v=9.3.0"></script>
+<script src="/core/assets/vendor/css-escape/css.escape.js?v=1.5.1"></script>
+<script src="/core/assets/vendor/once/once.min.js?v=1.0.1"></script>
+<script src="/core/assets/vendor/jquery-once/jquery.once.min.js?v=2.2.3"></script>
+<script src="//intermezzo-coop.eu/mapping/geostats/lib/geostats.min.js"></script>
+<script src="/core/misc/drupalSettingsLoader.js?v=9.3.0"></script>
+<script src="/sites/default/files/languages/de_z551HjPI7ehLRIsjVFLo6SUVgjbIlewBZ-D_WrcepVA.js?tonf8k"></script>
+<script src="/core/misc/drupal.js?v=9.3.0"></script>
+<script src="/core/misc/drupal.init.js?v=9.3.0"></script>
+<script src="/modules/contrib/search_api_location/modules/facets_map_widget/js/facets_map.js?tonf8k"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/version-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/data-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/disable-selection-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/escape-selector-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/focusable-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/form-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/jquery-1-7-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/keycode-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/plugin-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/safe-active-element-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/safe-blur-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/scroll-parent-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/unique-id-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widget-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/ie-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/labels-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/jquery.ui/ui/widgets/mouse-min.js?v=1.12.1"></script>
+<script src="/core/assets/vendor/tabbable/index.umd.min.js?v=5.2.1"></script>
+<script src="/modules/custom/eyeable/js/frontend.js?tonf8k"></script>
+<script src="/themes/custom/berlinovo_classic_b4_sass/js/iframeResizer.js?v=9.3.0"></script>
+<script src="/themes/custom/berlinovo_classic_b4_sass/js/popper.min.js?v=9.3.0"></script>
+<script src="/themes/custom/berlinovo_classic_b4_sass/js/bootstrap.min.js?v=9.3.0"></script>
+<script src="/themes/custom/berlinovo_classic_b4_sass/js/barrio.js?v=9.3.0"></script>
+<script src="/themes/custom/berlinovo_classic_b4_sass/js/custom.js?v=9.3.0"></script>
+<script src="/core/misc/jquery.once.bc.js?v=9.3.0"></script>
+<script src="/modules/contrib/facets/js/base-widget.js?v=9.3.0"></script>
+<script src="/modules/contrib/facets/js/checkbox-widget.js?v=9.3.0"></script>
+<script src="/core/misc/jquery.tabbable.shim.js?v=9.3.0"></script>
+<script src="/modules/contrib/jquery_ui_slider/jquery.ui/ui/widgets/slider-min.js?tonf8k"></script>
+<script src="/libraries/jquery-ui-slider-pips/dist/jquery-ui-slider-pips.min.js?v=1.11.3" defer></script>
+<script src="/modules/contrib/facets/modules/facets_range_widget/js/slider.js?v=9.3.0" defer></script>
+<script src="/modules/contrib/leaflet/js/leaflet/dist/leaflet.js?v=1.4.0"></script>
+<script src="/modules/contrib/leaflet/modules/leaflet_markercluster/js/leaflet_markercluster/dist/leaflet.markercluster.js?v=1.4.0"></script>
+
+  </body>
+</html>

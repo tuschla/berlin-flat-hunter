@@ -8,6 +8,8 @@ urls:
   - https://www.gewobag.de/fuer-mietinteressentinnen/mietangebote/wohnung/
   - https://www.gesobau.de/mieten/wohnungssuche.html
   - https://www.howoge.de/immobiliensuche/wohnungssuche.html
+  - https://www.stadtundland.de/wohnungssuche
+  - https://www.berlinovo.de/de/wohnungen/suche
 
 # Standard flathunter filters
 filters:

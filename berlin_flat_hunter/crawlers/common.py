@@ -84,6 +84,16 @@ def format_amount(value, suffix: str) -> str:
     return f"{num:.2f} {suffix}"
 
 
+def format_euro(value) -> str:
+    """Format a rent as "1145,45 €": decimal comma, no thousands separator.
+
+    flathunter's ``ExposeHelper.get_price`` (behind MaxPriceFilter and
+    MinPriceFilter) drops every dot before reading the number, so "409.72 €"
+    would read as 40972. Its regex also stops at the second separator, so
+    "1.145,45 €" would lose the cents. This form reads back exactly."""
+    return format_amount(value, "€").replace(".", ",")
+
+
 def get_with_retry(url: str, *, label: str, headers: dict, timeout: float,
                    params: Optional[dict] = None) -> Optional[requests.Response]:
     """GET ``url`` with one retry on 5xx / transient network failure."""
@@ -92,10 +102,14 @@ def get_with_retry(url: str, *, label: str, headers: dict, timeout: float,
 
 
 def post_with_retry(url: str, *, label: str, headers: dict, timeout: float,
-                    data: dict) -> Optional[requests.Response]:
-    """POST ``url`` with one retry on 5xx / transient network failure."""
+                    data: Optional[dict] = None,
+                    json: Optional[dict] = None) -> Optional[requests.Response]:
+    """POST ``url`` with one retry on 5xx / transient network failure.
+
+    ``data`` is sent form-encoded, ``json`` as a JSON body (Stadt und Land's
+    API ignores a form-encoded body)."""
     return _request_with_retry("POST", url, label=label, headers=headers,
-                               timeout=timeout, data=data)
+                               timeout=timeout, data=data, json=json)
 
 
 def _request_with_retry(method: str, url: str, *, label: str, headers: dict,

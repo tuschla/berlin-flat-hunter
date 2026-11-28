@@ -2,11 +2,13 @@
 from flathunter.config import YamlConfig
 from flathunter.crawler.kleinanzeigen import Kleinanzeigen as _UpstreamKleinanzeigen
 
+from berlin_flat_hunter.crawlers.berlinovo import Berlinovo
 from berlin_flat_hunter.crawlers.degewo import Degewo
 from berlin_flat_hunter.crawlers.gesobau import Gesobau
 from berlin_flat_hunter.crawlers.gewobag import Gewobag
 from berlin_flat_hunter.crawlers.howoge import Howoge
 from berlin_flat_hunter.crawlers.kleinanzeigen import Kleinanzeigen
+from berlin_flat_hunter.crawlers.stadtundland import StadtUndLand
 from berlin_flat_hunter.crawlers.wbm import Wbm
 
 
@@ -20,7 +22,8 @@ class BerlinConfig(YamlConfig):
         upstream = self.searchers()
         replaced = [Kleinanzeigen(self) if isinstance(s, _UpstreamKleinanzeigen) else s
                     for s in upstream]
-        extra = [Gewobag(self), Wbm(self), Gesobau(self), Howoge(self), Degewo(self)]
+        extra = [Gewobag(self), Wbm(self), Gesobau(self), Howoge(self), Degewo(self),
+                 StadtUndLand(self), Berlinovo(self)]
         self.set_searchers(replaced + extra)
 
     def ollama_enabled(self) -> bool:
