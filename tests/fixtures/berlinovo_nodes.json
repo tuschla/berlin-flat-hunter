@@ -1,0 +1,176 @@
+{
+ "3011-2203-52": {
+  "nid": [
+   {
+    "value": 12803
+   }
+  ],
+  "type": [
+   {
+    "target_id": "apartment",
+    "target_type": "node_type",
+    "target_uuid": "c4c5d3d6-6b1b-4778-ad2c-18352e07ea9a"
+   }
+  ],
+  "title": [
+   {
+    "value": "Gemütliche 1,5 Zimmerwohnung im Hiltrud-Dudek-Weg 12 (mit Aufzug)"
+   }
+  ],
+  "field_net_rent": [
+   {
+    "value": 529
+   }
+  ],
+  "field_description": [
+   {
+    "value": "Die Wohnanlage Gartenstadt Rudow mit ihrer hochwertigen Architektur und erstklassig ausgestatteten Wohnungen\nwurde ganz auf die Bedürfnisse junger Familien und natursuchender Großstädter ausgerichtet. In unmittelbarer Umgebung befinden sich Kitas und eine Grundschule. Selbstverständlich gibt es auch Spielplätze für die"
+   }
+  ]
+ },
+ "3023-2117-46": {
+  "nid": [
+   {
+    "value": 12646
+   }
+  ],
+  "type": [
+   {
+    "target_id": "apartment",
+    "target_type": "node_type",
+    "target_uuid": "c4c5d3d6-6b1b-4778-ad2c-18352e07ea9a"
+   }
+  ],
+  "title": [
+   {
+    "value": "Für Familien MIT Kind !!! Balkon und Wannenbad mit Fenster!"
+   }
+  ],
+  "field_net_rent": [
+   {
+    "value": 935.54
+   }
+  ],
+  "field_description": [
+   {
+    "value": "Die Wohnungen in Berlin Marzahn am Landsberger Tor bieten Lebensqualität in familienfreundlicher Umgebung Dieses Wohngebiet zeichnet sich durch eine ansprechende Gesamtanlage in höchstens viergeschossiger Bauweise mit großzügigen Grünflächen innerhalb der Siedlung aus. Und für die Kleinen gibt es zahlreiche Spielplätze"
+   }
+  ]
+ },
+ "1230-2389-1222": {
+  "nid": [
+   {
+    "value": 12569
+   }
+  ],
+  "type": [
+   {
+    "target_id": "apartment",
+    "target_type": "node_type",
+    "target_uuid": "c4c5d3d6-6b1b-4778-ad2c-18352e07ea9a"
+   }
+  ],
+  "title": [
+   {
+    "value": "Ankommen, einrichten, zuhause fühlen – 2 Zimmer in Hellersdorf"
+   }
+  ],
+  "field_net_rent": [
+   {
+    "value": 739.65
+   }
+  ],
+  "field_description": [
+   {
+    "value": "Auf den Grundstücken entstehen in den 4 bis 7 geschossigen Gebäuden 360 Wohnungen für Senior:innen. Das geplante Vorhaben stellt neuen, auf die Bedarfe älterer Menschen zugeschnittenen Wohnraum zur Verfügung. Die seniorengerechten Ein- bis Zwei-Zimmer-Wohnungen sind sämtlich barrierefrei und werden mit eigenem Bad und "
+   }
+  ]
+ },
+ "1230-2388-3311": {
+  "nid": [
+   {
+    "value": 12730
+   }
+  ],
+  "type": [
+   {
+    "target_id": "apartment",
+    "target_type": "node_type",
+    "target_uuid": "c4c5d3d6-6b1b-4778-ad2c-18352e07ea9a"
+   }
+  ],
+  "title": [
+   {
+    "value": "Iranische Straße 4b, 2 Zimmer, 3.OG, Rechts 6"
+   }
+  ],
+  "field_net_rent": [
+   {
+    "value": 565.73
+   }
+  ],
+  "field_description": [
+   {
+    "value": "In der Iranischen Straße entsteht ein modernes, generationsübergreifendes Quartier mit fast 1.000 neuen Wohnungen – davon 78 speziell für Senior:innen. berlinovo schafft hier mitten in Berlin-Wedding ein lebendiges Zuhause, das Rückzug und Gemeinschaft verbindet. Das Wohnkonzept ist speziell auf die Bedürfnisse von Sen"
+   }
+  ]
+ },
+ "1100-2505-1512": {
+  "nid": [
+   {
+    "value": 12316
+   }
+  ],
+  "type": [
+   {
+    "target_id": "apartment",
+    "target_type": "node_type",
+    "target_uuid": "c4c5d3d6-6b1b-4778-ad2c-18352e07ea9a"
+   }
+  ],
+  "title": [
+   {
+    "value": "Ein schönes Zuhause für den Ruhestand: helle Räume, kurze Wege und ein sicheres Wohnumfeld"
+   }
+  ],
+  "field_net_rent": [
+   {
+    "value": 540.9
+   }
+  ],
+  "field_description": [
+   {
+    "value": "Die barrierearmen und nachhaltigen Seniorenwohnungen im Dröpkeweg 11 sind seit dem 01.05.2026 fertiggestellt und ab sofort bezugsfrei. Insgesamt stehen 147 moderne Wohnungen zur Verfügung. Ergäntz werden diese durch Geschmeinschaftsräume und einen Senior:innentreff als Ort der Begegnung.\n\nMonatliche Pauschale für den S"
+   }
+  ]
+ },
+ "3010-2129-62": {
+  "nid": [
+   {
+    "value": 12740
+   }
+  ],
+  "type": [
+   {
+    "target_id": "apartment",
+    "target_type": "node_type",
+    "target_uuid": "c4c5d3d6-6b1b-4778-ad2c-18352e07ea9a"
+   }
+  ],
+  "title": [
+   {
+    "value": "Nur mit WBS 100-140 und dem Hinweis \"ältere Menschen\" - vorzeitig verfügbar!"
+   }
+  ],
+  "field_net_rent": [
+   {
+    "value": 493
+   }
+  ],
+  "field_description": [
+   {
+    "value": "Wir vermieten in Berlin Pankow attraktive Mietwohnungen in Karow Nord. Sowohl Singles und Senioren als auch Familien mit Kindern finden hier zu bezahlbaren Mietpreisen die passenden 4 Wände. Die ruhige Grünlage und die Nähe zum Trubel der Großstadt bilden einen reizvollen Kontrast. Unser Angebot umfasst attraktive Wohn"
+   }
+  ]
+ }
+}

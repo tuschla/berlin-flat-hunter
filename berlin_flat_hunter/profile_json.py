@@ -33,7 +33,7 @@ SOURCE_URLS = {
     "wbm": "https://www.wbm.de/wohnungen-berlin/angebote/",
     "gesobau": "https://www.gesobau.de/mieten/wohnungssuche.html",
     "stadtundland": "https://www.stadtundland.de/wohnungssuche",
-    "berlinovo": "https://www.berlinovo.de/de/wohnungen/suche",
+    "berlinovo": "https://www.berlinovo.de/de/wohnen/mieter/wohnungssuche",
 }
 
 _SEND_MODES = ("off", "dry_run", "live")

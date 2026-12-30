@@ -122,7 +122,7 @@ are in [`deploy/README.md`](deploy/README.md).
 | Gesobau | ✅ follows the `tx_solr[page]` pagination | not implemented |
 | degewo | ✅ crawled in the page's own Warmmiete sort (the default sort's pages overlap); a crawl short of the site's count is topped up from the Wohnfläche sort | not implemented |
 | STADT UND LAND | ✅ via the site's JSON search API (`immoSearch`, flats only, 10 per call) | not implemented |
-| berlinovo | ✅ regular flats via the Drupal search's `rel="next"` pager; size and Kaltmiete from each listing's `?_format=json` node (cached per URL). Furnished apartments (staff-only, student, Azubi, business stays of up to 12 months) are excluded | not implemented |
+| berlinovo | ✅ regular flats via the JSON list behind the site's Wohnungssuche (one request, all flats); Kaltmiete from each listing's `?_format=json` node (cached per URL). Any `www.berlinovo.de` URL selects it, including the old `/de/wohnungen/suche`. Flats for seniors get "(Seniorenwohnung)" in the title, so the default exclude keywords drop them. Furnished apartments (staff-only, student, Azubi, business stays) are not crawled | not implemented |
 | Kleinanzeigen | ✅ 27 listings | ⚠ requires login; selectors are best-effort. **Use `dry_run: true` first.** |
 | ImmobilienScout24 | ✅ via flathunter | ❌ not implemented (heavy anti-bot) |
 | Immowelt | ❌ DataDome 403 — flathunter HTTP-only crawler can't bypass currently | ❌ not implemented |

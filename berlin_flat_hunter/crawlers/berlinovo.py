@@ -1,35 +1,41 @@
-"""berlinovo crawler: Drupal search page for the regular rental flats.
+"""berlinovo crawler: the JSON list behind the Wohnungssuche.
 
-berlinovo runs two separate searches. ``/de/wohnungen/suche`` lists regular
-unfurnished flats (Drupal node type ``apartment``) let on an ordinary lease.
-``/de/apartments/suche`` lists furnished ``temporary-apartment`` types in four
-segments (``field_angebot``): Beschäftigten-Wohnen (staff of the Land Berlin
-only), Studierende, Azubi and Central Home ("Hauptstadtwohnen": business stays
-tied to a proven temporary need, at most 12 months). None of those is an
-ordinary lease open to the public, and their cards are apartment types rather
-than vacant units, so only the Wohnungen search is crawled and cards of any
-other node type are skipped.
+``https://www.berlinovo.de/de/wohnen/mieter/wohnungssuche`` renders no flats
+server-side; its script loads all of them with one request, without paging,
+from ``/de/json/apartments`` and filters them in the browser. We fetch the same
+list, so the configured search URL only selects this crawler: its path (the old
+``/de/wohnungen/suche`` still works in a config) and query parameters are not
+used, and the profile filters decide, as for the other sources.
 
-The search is server-rendered (search_api + facets); there is no JSON list
-endpoint and the pager is not AJAX. It shows 10 cards per page and links the
-next one with ``rel="next"`` (``?page=N``, zero-based). We follow that link
-until a page yields nothing new, there is no next link, or the page cap is
-reached; page 1's "N Ergebnisse" is then compared with what was collected. The
-listing id is derived from the detail URL (``listing_id``).
+The list holds the regular unfurnished flats let on an ordinary lease, all
+under ``/wohnung-id/``. berlinovo's furnished apartments (staff of the Land
+Berlin, students, Azubis, business stays) have their own searches and are not
+crawled. The listing id is derived from the ``/de/wohnung-id/...`` detail URL
+(``listing_id``), as it was before the site was rebuilt in December 2026.
 
-The card carries the Warmmiete (``field_total_rent``), rooms, address and image
-but no living area. Area and Kaltmiete come from Drupal's REST view of each
-listing node (``<detail URL>?_format=json``). They never change for a listing,
-so they are cached per URL across crawls and only new listings cost a request.
+A list item has the Warmmiete, area, rooms, address and images, but no
+Kaltmiete. That and the description come from Drupal's REST view of each
+listing node (``<detail URL>?_format=json``). They are cached per URL across
+crawls, so only new listings cost a request.
+
+Flats for seniors are kept but named as such in the title, so the ExcludeFilter
+drops them for every profile that uses its default keywords. The site's own
+"Seniorenfreundlich" flag (``field_seniorengerecht``) cannot tell them: it is
+set on family flats and missing on whole senior residences. A flat counts as
+one for seniors when its title matches the rule the site's script uses to hide
+these flats from ordinary tenants, or when its description says so. Likewise a
+flat with the site's WBS flag gets "WBS erforderlich" added to a title that
+does not mention a WBS, which is where the WbsFilter looks.
 
 The site sits behind the Sucuri firewall, which answers 403 to the default
 python-requests User-Agent; common.SESSION's random browser agent passes.
 """
+import html
 import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup
 
 from flathunter.abstract_crawler import Crawler
 from flathunter.logging import logger
@@ -41,160 +47,110 @@ from berlin_flat_hunter.crawlers.common import (
     get_with_retry,
     listing_id,
     normalise,
-    str_attr,
 )
+from berlin_flat_hunter.filters.keywords import wbs_required
 
 BASE_URL = "https://www.berlinovo.de"
-
-# Hard ceiling on pages per crawl when the caller passes no ``max_pages``.
-# berlinovo shows 10 listings/page and ~134 in total (14 pages), so hitting
-# this means pagination is broken, not that it's busy.
-_MAX_PAGES = 30
+API_URL = f"{BASE_URL}/de/json/apartments"
 
 # Parallel node-JSON fetches; only the first crawl fetches every listing.
 _DETAIL_WORKERS = 4
 
-_RESULT_COUNT_RE = re.compile(r"(\d[\d.]*)\s*Ergebnis")
+# List item keys the crawler reads. The site sends every key for every flat,
+# with an empty string when there is no value.
+_ITEM_KEYS = ("title", "url", "images", "basic_total_rent", "basic_net_area",
+              "basic_rooms", "location_address", "tag_wbs")
+# Entry fields that are filled for practically every flat.
+_FILLED_FIELDS = ("title", "address", "rooms", "size", "price")
+
+_FLAT_PATH_RE = re.compile(r"(?:/de)?(/wohnung-id/[^/?#]+)")
+
+# The site script's title rule for "not for ordinary tenants" (data-zielgruppe "-SE").
+_SENIOR_TITLE_RE = re.compile(r"senior|55 plus|ab 55", re.IGNORECASE)
+# Descriptions of the senior residences ("360 Wohnungen für Senior:innen", "78
+# speziell für Senior:innen", "Die barrierearmen Seniorenwohnungen"). A bare
+# "Senioren" also occurs for ordinary flats ("Singles und Senioren als auch
+# Familien mit Kindern").
+_SENIOR_DESCRIPTION_RE = re.compile(r"seniorenwohnung|(?:wohnungen|speziell) für senior",
+                                    re.IGNORECASE)
 
 
 class Berlinovo(Crawler):
 
     URL_PATTERN = re.compile(r"https://www\.berlinovo\.de")
 
-    # Set by get_results() when the search rendered its "keine Ergebnisse"
-    # state with a count of 0, so BerlinHunter._record_health records a healthy
-    # empty crawl rather than a scrape failure.
+    # Set by get_results() when the site answered with an empty list, so
+    # BerlinHunter._record_health records a healthy empty crawl rather than a
+    # scrape failure.
     last_crawl_site_reported_empty: bool = False
 
     def __init__(self, config):
         super().__init__(config)
-        # Detail URL -> (size, price_cold) from the node JSON.
-        self._details: dict[str, tuple[str, str]] = {}
+        # Detail URL -> (price_cold, for seniors) from the node JSON.
+        self._details: dict[str, tuple[str, bool]] = {}
 
     def get_results(self, search_url: str, max_pages: Optional[int] = None) -> list:
         self.last_crawl_site_reported_empty = False
-        entries: list = []
-        seen: set = set()
-        page_cap = max_pages if max_pages is not None else _MAX_PAGES
-        expected: Optional[int] = None
-        cut_by_caller = False
-        url = search_url
-        page = 1
-        while True:
-            soup = self._fetch_page(url)
-            if soup is None:
-                break
-            if page == 1:
-                expected = self._result_count(soup)
-                if expected is None:
-                    logger.warning("Berlinovo: no result count on %s (markup change "
-                                   "or block page?)", url)
-                elif expected == 0 and soup.select_one(".view-empty"):
-                    logger.info("Berlinovo: site reports no listings "
-                                "(intentional empty state, not a scrape failure)")
-                    self.last_crawl_site_reported_empty = True
-                    return []
-            new = 0
-            for entry in self.extract_data(soup):
-                if entry["id"] in seen:
-                    continue
-                seen.add(entry["id"])
-                entries.append(entry)
-                new += 1
-            if not new:
-                break
-            next_url = self._next_page_url(soup)
-            if not next_url:
-                break
-            if page >= page_cap:
-                if max_pages is None:
-                    logger.warning("Berlinovo: stopped at the %d-page cap with every page "
-                                   "still returning new listings, pagination may be broken",
-                                   _MAX_PAGES)
-                else:
-                    cut_by_caller = True
-                break
-            url = next_url
-            page += 1
-        if expected is not None and len(entries) < expected and not cut_by_caller:
-            logger.warning("Berlinovo: collected %d unique listings but the site reports "
-                           "%d Ergebnisse", len(entries), expected)
+        items = self._fetch_items()
+        if items is None:
+            return []
+        if not items:
+            logger.info("Berlinovo: site reports no listings "
+                        "(intentional empty state, not a scrape failure)")
+            self.last_crawl_site_reported_empty = True
+            return []
+        entries = [entry for entry in map(self._parse_item, items) if entry]
+        self._warn_on_changed_fields(items, entries)
         self._add_details(entries)
         return entries
 
-    def _fetch_page(self, url: str) -> Optional[BeautifulSoup]:
-        """Parsed soup, or None on hard failure / non-200 so the crawl reads as a
-        clean empty cycle rather than raising."""
-        resp = get_with_retry(url, label="Berlinovo", headers=self.HEADERS, timeout=30)
+    def _fetch_items(self) -> Optional[list]:
+        """The site's list of flats, or None (with a warning) on any failure."""
+        resp = get_with_retry(API_URL, label="Berlinovo", headers=self.HEADERS, timeout=30)
         if resp is None:
             return None
         if resp.status_code != 200:
-            logger.warning("Berlinovo: %s returned HTTP %d", url, resp.status_code)
+            logger.warning("Berlinovo: %s returned HTTP %d", API_URL, resp.status_code)
             return None
-        return BeautifulSoup(resp.content, "lxml")
-
-    @staticmethod
-    def _result_count(soup: BeautifulSoup) -> Optional[int]:
-        """Page 1's "N Ergebnisse gefunden" total, or None when it isn't shown."""
-        el = soup.select_one(".source-summary-count")
-        if el is None:
+        try:
+            items = resp.json()
+        except ValueError as exc:
+            logger.warning("Berlinovo: invalid JSON from %s (block page or moved?): %s",
+                           API_URL, exc)
             return None
-        m = _RESULT_COUNT_RE.search(el.get_text(" ", strip=True))
-        return int(m.group(1).replace(".", "")) if m else None
-
-    @staticmethod
-    def _next_page_url(soup: BeautifulSoup) -> Optional[str]:
-        link = soup.select_one('a.page-link[rel~="next"][href]')
-        return absolute_url(BASE_URL, str_attr(link, "href")) if link else None
-
-    def extract_data(self, raw_data: BeautifulSoup) -> list:
-        if not isinstance(raw_data, Tag):
-            return []
-        entries = []
-        # ``node--type-apartment`` is a whole class token, so furnished
-        # ``node--type-temporary-apartment`` cards never match.
-        for card in raw_data.select("article.node--type-apartment"):
-            entry = self._parse_card(card)
-            if entry:
-                entries.append(entry)
-        return entries
-
-    def _parse_card(self, card: Tag) -> Optional[dict]:
-        link = card.select_one(".field--name-title a[href]")
-        if link is None:
+        if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+            logger.warning("Berlinovo: unexpected response shape from %s", API_URL)
             return None
-        href = str_attr(link, "href")
-        # Cards link "/wohnung-id/…", which 301s to the language-prefixed path
-        # via plain http; the /de/ path answers directly.
-        if href.startswith("/") and not href.startswith("/de/"):
-            href = "/de" + href
-        url = absolute_url(BASE_URL, href)
-        if not url:
+        return items
+
+    def _parse_item(self, item: dict) -> Optional[dict]:
+        path = _FLAT_PATH_RE.fullmatch(str(item.get("url") or ""))
+        if path is None:
             return None
+        url = f"{BASE_URL}/de{path.group(1)}"
 
-        street = self._text(card, ".address-line1")
-        town = f"{self._text(card, '.postal-code')} {self._text(card, '.locality')}".strip()
-        address = ", ".join(part for part in (street, town) if part)
+        title = _text(item.get("title"))
+        # Unset flags are "0" or empty, which is how the site's script reads them.
+        if str(item.get("tag_wbs") or "0") != "0" and wbs_required(title) is None:
+            title = f"{title} (WBS erforderlich)".strip()
 
-        # ``content`` holds the plain number ("698", "660.92"); the text is
-        # German-formatted ("698,00 €"). format_euro keeps the decimal comma
+        # "Street 1\n12345 Berlin\nDeutschland"
+        lines = [_text(line) for line in str(item.get("location_address") or "").split("\n")]
+        address = ", ".join(line for line in lines if line and line != "Deutschland")
+
+        # Plain numbers ("699", "621.54"). format_euro writes the decimal comma
         # flathunter's price filters need.
-        rent_el = card.select_one(".field--name-field-total-rent .field__item")
-        price = format_euro(str_attr(rent_el, "content")) if rent_el else ""
-        rooms_el = card.select_one(".field--name-field-rooms .field__item")
-        rooms = format_amount(str_attr(rooms_el, "content"), "Zimmer") if rooms_el else ""
-
-        img = card.select_one(".field--name-field-image img[src]")
-        image = absolute_url(BASE_URL, str_attr(img, "src")) if img else ""
+        price = format_euro(item.get("basic_total_rent"))
+        image = str(item.get("images") or "").split(",")[0].strip()
 
         return {
             "id": listing_id(url),
             "url": url,
-            "image": image,
-            "title": normalise(link.get_text(" ", strip=True)),
+            "image": absolute_url(BASE_URL, image),
+            "title": title,
             "address": address,
-            "rooms": rooms,
-            "size": "",
+            "rooms": format_amount(item.get("basic_rooms"), "Zimmer"),
+            "size": format_amount(item.get("basic_net_area"), "m²"),
             "price": price,
             "price_cold": "",
             "price_warm": price,
@@ -202,13 +158,25 @@ class Berlinovo(Crawler):
         }
 
     @staticmethod
-    def _text(card: Tag, selector: str) -> str:
-        el = card.select_one(selector)
-        return normalise(el.get_text(" ", strip=True)) if el else ""
+    def _warn_on_changed_fields(items: list, entries: list) -> None:
+        """Log what the parser could not read, so a renamed or reformatted field
+        does not go unnoticed."""
+        missing = [key for key in _ITEM_KEYS if any(key not in item for item in items)]
+        if missing:
+            logger.warning("Berlinovo: list items without %s (fields changed?)",
+                           ", ".join(missing))
+        if len(entries) < len(items):
+            logger.warning("Berlinovo: skipped %d of %d list items without a "
+                           "/wohnung-id/ URL", len(items) - len(entries), len(items))
+        blank = [field for field in _FILLED_FIELDS
+                 if sum(not entry[field] for entry in entries) * 2 > len(entries)]
+        if blank:
+            logger.warning("Berlinovo: no usable %s for most listings (format changed?)",
+                           ", ".join(blank))
 
     def _add_details(self, entries: list) -> None:
-        """Fill ``size`` and ``price_cold`` from the cached or freshly fetched node
-        JSON. A failed fetch leaves both empty and is retried next crawl."""
+        """Fill ``price_cold`` and mark flats for seniors from the cached or freshly
+        fetched node JSON. A failed fetch is retried next crawl."""
         missing = [e["url"] for e in entries if e["url"] not in self._details]
         if missing:
             with ThreadPoolExecutor(max_workers=_DETAIL_WORKERS) as pool:
@@ -223,13 +191,18 @@ class Berlinovo(Crawler):
             detail = self._details.get(entry["url"])
             if detail is None:
                 failed += 1
-                continue
-            entry["size"], entry["price_cold"] = detail
+            price_cold, for_seniors = detail or ("", False)
+            entry["price_cold"] = price_cold
+            title = entry["title"]
+            # A title with "senioren" already matches the ExcludeFilter.
+            if (for_seniors or _SENIOR_TITLE_RE.search(title)) and "senioren" not in title.lower():
+                entry["title"] = f"{title} (Seniorenwohnung)".strip()
         if failed:
-            logger.warning("Berlinovo: no node JSON for %d of %d listings; size and "
-                           "Kaltmiete left empty", failed, len(entries))
+            logger.warning("Berlinovo: no node JSON for %d of %d listings; Kaltmiete left "
+                           "empty, flats for seniors recognised by title only",
+                           failed, len(entries))
 
-    def _fetch_detail(self, url: str) -> Optional[tuple[str, str]]:
+    def _fetch_detail(self, url: str) -> Optional[tuple[str, bool]]:
         resp = get_with_retry(url, label="Berlinovo", headers=self.HEADERS, timeout=20,
                               params={"_format": "json"})
         if resp is None or resp.status_code != 200:
@@ -242,10 +215,24 @@ class Berlinovo(Crawler):
         except ValueError:
             logger.debug("Berlinovo: node JSON for %s is not JSON", url)
             return None
-        if not isinstance(node, dict):
+        # Drupal sends unset fields as [], so an absent key is a changed schema.
+        if (not isinstance(node, dict) or "field_net_rent" not in node
+                or "field_description" not in node):
+            logger.debug("Berlinovo: node JSON for %s lacks the expected fields", url)
             return None
-        return (format_amount(_field_value(node, "field_net_area"), "m²"),
-                format_euro(_field_value(node, "field_net_rent")))
+        description = normalise(str(_field_value(node, "field_description") or ""))
+        return (format_euro(_field_value(node, "field_net_rent")),
+                _SENIOR_DESCRIPTION_RE.search(description) is not None)
+
+    def extract_data(self, raw_data: BeautifulSoup) -> list:
+        # Listings come from the JSON list, not from HTML; kept for the
+        # abstract Crawler interface.
+        return []
+
+
+def _text(value) -> str:
+    """Plain text of a list value, which the site HTML-escapes (``&quot;``)."""
+    return normalise(html.unescape(str(value or "")))
 
 
 def _field_value(node: dict, name: str):
